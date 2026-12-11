@@ -3,6 +3,35 @@
     <channel>
         <title>Clipaste</title>
         <item>
+            <title>2.2.30</title>
+            <pubDate>Fri, 11 Dec 2026 07:36:14 +0000</pubDate>
+            <link>https://github.com/gangz1o/Clipaste</link>
+            <sparkle:fullReleaseNotesLink>https://github.com/gangz1o/Clipaste/releases/tag/v2.2.30</sparkle:fullReleaseNotesLink>
+            <sparkle:version>20230</sparkle:version>
+            <sparkle:shortVersionString>2.2.30</sparkle:shortVersionString>
+            <sparkle:minimumSystemVersion>14.0</sparkle:minimumSystemVersion>
+            <description sparkle:format="markdown"><![CDATA[## 本次更新
+
+本版修复从历史记录粘贴文件失败的问题，并支持一次粘贴或拖拽多个选中的项目。
+
+- **从历史记录粘贴文件**：在 Finder 中复制的文件（例如下载文件夹里的视频）过一段时间后再从 Clipaste 粘贴，目标 App 会打不开文件。现在复制文件时会保存访问授权，之后从历史记录粘贴也能正常交给目标 App。此前已存在的文件记录不受影响，按原方式粘贴。
+- **多选后双击或回车粘贴全部**：选中多个项目后双击或按回车，会粘贴全部选中项，而不是只粘贴一项。全是文件时粘贴所有文件，全是图片时粘贴所有图片，混合内容则按显示顺序合并为文本，项目之间空一行，与「合并并复制」一致。
+- **多选后拖拽全部**：从多选中的项目开始拖拽，会一次带出全部选中项，可拖到 Finder、聊天窗口或编辑器。拖到分组上时，所有项目都会加入该分组。
+- **说明**：在多选状态下单击其中一项，选择会在系统双击间隔之后才缩小为这一项，以便双击能粘贴全部。
+
+## What's New
+
+This release fixes pasting files from history and lets you paste or drag several selected items at once.
+
+- **Pasting files from history**: Files copied in Finder (such as a video in Downloads) could not be opened by the target app when pasted from Clipaste later. Clipaste now saves access to each copied file, so pasting it from history works. Existing file records keep the previous behavior.
+- **Double-click or Return pastes the whole selection**: With several items selected, double-clicking or pressing Return pastes all of them instead of one. All files paste as files, all images paste as images, and mixed selections are merged into text in display order with a blank line between items, matching Merge and Copy.
+- **Drag the whole selection**: Dragging from an item in a multi-selection carries every selected item to Finder, chat apps, or editors. Dropping on a group adds all of them to it.
+- **Note**: A single click on an item inside a multi-selection narrows the selection only after the system double-click interval, so a double-click can still paste everything.
+
+]]></description>
+            <enclosure url="https://github.com/gangz1o/Clipaste/releases/download/v2.2.30/Clipaste-v2.2.30.zip" length="8444476" type="application/octet-stream" sparkle:edSignature="PsbG86TzOn2HnaOrOrQwMXIpD7b528eYMy4y5CcEGNlzeAEnwNT2WM8HUixNPYzsea9Ub1xYY09xBsLBqLhKAw=="/>
+        </item>
+        <item>
             <title>2.2.29</title>
             <pubDate>Mon, 02 Nov 2026 10:46:42 +0000</pubDate>
             <link>https://github.com/gangz1o/Clipaste</link>
@@ -49,33 +78,6 @@ This release fixes pasting into remote desktops and virtual machines, where only
 
 ]]></description>
             <enclosure url="https://github.com/gangz1o/Clipaste/releases/download/v2.2.28/Clipaste-v2.2.28.zip" length="8382028" type="application/octet-stream" sparkle:edSignature="Ds7kgqANsPx8JCnZ9ZnM+0g1xnaDmz0BlQkiQh8siCmkND/PkDx94IxNblORi47jBa+UTxXTSpoC5urF6T6RDg=="/>
-        </item>
-        <item>
-            <title>2.2.27</title>
-            <pubDate>Sun, 01 Nov 2026 12:12:39 +0000</pubDate>
-            <link>https://github.com/gangz1o/Clipaste</link>
-            <sparkle:fullReleaseNotesLink>https://github.com/gangz1o/Clipaste/releases/tag/v2.2.27</sparkle:fullReleaseNotesLink>
-            <sparkle:version>20227</sparkle:version>
-            <sparkle:shortVersionString>2.2.27</sparkle:shortVersionString>
-            <sparkle:minimumSystemVersion>14.0</sparkle:minimumSystemVersion>
-            <description sparkle:format="markdown"><![CDATA[## 本次更新
-
-本版改善 Windows App 远程连接中的粘贴兼容性，并修复文本预览滚动时可能卡死的问题。
-
-- **Windows App 远程粘贴**：修复通过双击历史记录或快捷键粘贴到远程 Windows 时，可能只输入字母 `v` 的问题。针对 Windows App 使用完整的 `Ctrl+V` 按键序列，并等待触发快捷键的修饰键松开、目标应用恢复焦点后再发送。
-- **更稳妥的自动粘贴**：统一普通粘贴、纯文本粘贴和 AI 结果粘贴的按键发送逻辑；取消粘贴时释放模拟按键，避免按键残留。
-- **文本预览不再卡死**：修复文本预览在滚动临界位置可能陷入布局循环、导致界面无响应的问题。（#66）
-
-## What's New
-
-This release improves pasting into Windows App remote sessions and fixes a text preview freeze during scrolling.
-
-- **Remote paste in Windows App**: Fixes an issue where double-clicking a history item or using a quick-paste shortcut could type only `v` on the remote Windows PC. Clipaste now sends a complete `Ctrl+V` sequence for Windows App, waiting for shortcut modifiers to be released and the target app to regain focus.
-- **More robust automatic paste**: Regular paste, plain-text paste, and AI-result paste now share the same keystroke handling. Cancelled sequences release their simulated keys to avoid leaving modifiers held.
-- **Text preview freeze fix**: Fixes a layout loop that could make text previews unresponsive near the scrolling boundary. (#66)
-
-]]></description>
-            <enclosure url="https://github.com/gangz1o/Clipaste/releases/download/v2.2.27/Clipaste-v2.2.27.zip" length="8382145" type="application/octet-stream" sparkle:edSignature="gMkRxDDUe3qrqi8r0lqYVH/xpW46eUV65tZr6IWjn5kMmkfDA7e3KA7d9IFfe5ZB66Qlu+U34DbCG4ztChTGDA=="/>
         </item>
     </channel>
 </rss>
