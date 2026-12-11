@@ -76,8 +76,8 @@ final class PasteEngine {
         switch payload {
         case let .text(text, richTextArchive):
             return writeTextPayload(text: text, richTextArchive: richTextArchive)
-        case let .fileURL(url):
-            return pasteboard.writeObjects([url as NSURL])
+        case let .fileURL(file):
+            return writeFileURLs([file])
         case let .image(data, format):
             return pasteboard.setData(data, forType: format.pasteboardType)
         }
@@ -115,12 +115,8 @@ final class PasteEngine {
             return .text(plainText, richTextArchive)
         case .fileURL:
             guard let plainText, !plainText.isEmpty else { return nil }
-
-            if let url = URL(string: plainText), url.isFileURL {
-                return .fileURL(url)
-            }
-
-            return .fileURL(URL(fileURLWithPath: plainText))
+            // nil when the file was deleted or is on a volume that is no longer mounted.
+            return ClipboardFileBookmarkStore.accessibleFile(forFileURLString: plainText).map(PastePayload.fileURL)
         case .image:
             let imageData = await StorageManager.shared.loadImageData(id: recordID)
             let previewData = await StorageManager.shared.loadPreviewImageData(id: recordID)
@@ -140,6 +136,25 @@ final class PasteEngine {
         }
 
         return .tiff
+    }
+
+    private func writeFileURLs(_ files: [ClipboardFileBookmarkStore.AccessibleFile]) -> Bool {
+        var accessedURLs: [URL] = []
+        for file in files where file.isSecurityScoped && file.url.startAccessingSecurityScopedResource() {
+            accessedURLs.append(file.url)
+        }
+        defer {
+            accessedURLs.forEach { $0.stopAccessingSecurityScopedResource() }
+        }
+
+        let didWrite = pasteboard.writeObjects(files.map { $0.url as NSURL })
+        // NSURL writes its file-url lazily. Reading it back makes the pasteboard serialize it,
+        // and attach the sandbox extension for the target app, while access is still open.
+        // Without this the data is produced after access ends and the target can't open the file.
+        if !accessedURLs.isEmpty {
+            pasteboard.pasteboardItems?.forEach { _ = $0.data(forType: .fileURL) }
+        }
+        return didWrite
     }
 
     private func writeTextPayload(text: String, richTextArchive: ClipboardRichTextArchive?) -> Bool {
@@ -205,7 +220,7 @@ final class PasteEngine {
 
 private enum PastePayload: Sendable {
     case text(String, ClipboardRichTextArchive?)
-    case fileURL(URL)
+    case fileURL(ClipboardFileBookmarkStore.AccessibleFile)
     case image(Data, ImageFormat)
 }
 

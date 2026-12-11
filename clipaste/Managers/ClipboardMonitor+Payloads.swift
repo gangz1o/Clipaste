@@ -160,6 +160,12 @@ extension ClipboardMonitor {
         appIconData: Data?,
         shouldFetchLinkMetadata: Bool
     ) async {
+        // 读取 public.file-url 时系统只给了临时访问权；趁现在建好安全作用域书签，
+        // 以后从历史粘贴才能把访问权交给目标 App。
+        if payload.type == ClipboardContentType.fileURL.rawValue {
+            ClipboardFileBookmarkStore.saveBookmark(forFileURLString: payload.text)
+        }
+
         // 同样走"已存在则跳过 icon 写入"，避免每次复制都把同一份 App icon PNG 重新落盘一次。
         await storage.upsertRecordAndWait(
             hash: payload.hash,
