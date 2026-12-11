@@ -22,6 +22,12 @@ swiftc "${image_sources[@]}" clipaste/Utilities/CryptoHelper.swift \
   -o "$test_dir/file-bookmarks"
 "$test_dir/file-bookmarks"
 
+swiftc "${image_sources[@]}" \
+  clipaste/Utilities/ClipboardMultiItemPlan.swift \
+  scripts/ClipboardMultiItemPlanTests.swift \
+  -o "$test_dir/multi-item-plan"
+"$test_dir/multi-item-plan"
+
 swiftc "${image_sources[@]}" scripts/ClipboardImageResourcePolicyTests.swift \
   -o "$test_dir/image-budgets"
 "$test_dir/image-budgets"

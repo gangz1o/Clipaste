@@ -137,6 +137,7 @@ struct ClipboardCardView: View {
         }
         .onHover { hovering in
             isHovered = hovering
+            viewModel.updateHoveredItem(item.id, isHovering: hovering)
             viewModel.handleAutoPreviewHover(
                 for: item,
                 isHovering: hovering,

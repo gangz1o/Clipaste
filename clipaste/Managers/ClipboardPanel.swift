@@ -31,7 +31,72 @@ final class ClipboardPanel: NSPanel {
             // Event consumed — do NOT call super
             return
         }
+        if handleMultiItemDrag(event) {
+            return
+        }
         super.sendEvent(event)
+    }
+
+    // MARK: - Multi-item drag
+
+    /// Set by the panel's view model while the panel is key.
+    weak var multiItemDragSource: ClipboardMultiItemDragProviding?
+    private var multiItemDragMouseDown: NSEvent?
+    private var isMultiItemDragActive = false
+
+    /// SwiftUI's `onDrag` only carries the item under the mouse. When a drag starts on an item
+    /// inside a multi-selection, take the drag over here and start one AppKit session with every
+    /// selected item. Returns `true` when the event was consumed.
+    private func handleMultiItemDrag(_ event: NSEvent) -> Bool {
+        switch event.type {
+        case .leftMouseDown:
+            isMultiItemDragActive = false
+            let modifiers = event.modifierFlags.intersection([.command, .shift, .option, .control])
+            if modifiers.isEmpty,
+               let contentView,
+               let hitView = contentView.hitTest(contentView.convert(event.locationInWindow, from: nil)),
+               Self.allowsItemDrag(from: hitView),
+               multiItemDragSource?.canBeginMultiItemDrag() == true {
+                multiItemDragMouseDown = event
+            } else {
+                multiItemDragMouseDown = nil
+            }
+            return false
+        case .leftMouseDragged:
+            guard let mouseDown = multiItemDragMouseDown else { return false }
+            if isMultiItemDragActive { return true }
+
+            let start = mouseDown.locationInWindow
+            let current = event.locationInWindow
+            // Swallow small movements too, so SwiftUI does not start a single-item drag first.
+            guard hypot(current.x - start.x, current.y - start.y) >= 3 else { return true }
+
+            guard let contentView,
+                  multiItemDragSource?.beginMultiItemDrag(from: contentView, event: event) == true else {
+                multiItemDragMouseDown = nil
+                return false
+            }
+            isMultiItemDragActive = true
+            return true
+        case .leftMouseUp:
+            multiItemDragMouseDown = nil
+            isMultiItemDragActive = false
+            return false
+        default:
+            return false
+        }
+    }
+
+    /// Controls that run their own drag or text selection keep their mouse events.
+    private static func allowsItemDrag(from hitView: NSView) -> Bool {
+        var view: NSView? = hitView
+        while let current = view {
+            if current is NSTextView || current is NSControl || current is ScreenPinDragSourceView.DragSourceView {
+                return false
+            }
+            view = current.superview
+        }
+        return true
     }
 
     /// Returns `true` if the event was consumed (scrolled horizontally).

@@ -74,6 +74,13 @@ final class ClipboardViewModel {
     var previewTargetSize: CGSize = .zero
     var sharingItem: ClipboardItem? = nil
     var draggedItemId: UUID? = nil
+    /// Items carried by a multi-item drag; group drop targets apply to all of them.
+    @ObservationIgnored var draggedItemIDs: [UUID] = []
+    /// The item under the mouse, used to tell whether a drag starts on the current selection.
+    @ObservationIgnored var hoveredItemID: UUID? = nil
+    /// A plain click on an item inside a multi-selection narrows the selection only after the
+    /// double-click interval, so a double-click can still paste everything that was selected.
+    @ObservationIgnored var pendingSelectionCollapseTask: Task<Void, Never>? = nil
     var groups: [ClipboardGroup] = []
     var selectedGroupID: UUID? = nil
     var customGroups: [ClipboardGroupItem] = []

@@ -64,7 +64,7 @@ private struct ClipboardItemTapBehaviorModifier: ViewModifier {
                     viewModel.handlePrimaryClickSelection(for: item.id)
                 })
                 .simultaneousGesture(TapGesture(count: 2).onEnded {
-                    viewModel.pasteToActiveApp(item: item)
+                    viewModel.pasteSelectionOrItem(item)
                 })
         }
     }

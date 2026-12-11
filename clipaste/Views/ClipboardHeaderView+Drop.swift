@@ -7,6 +7,15 @@ extension ClipboardHeaderView {
         providers: [NSItemProvider],
         onResolvedItem: @escaping @MainActor @Sendable (ClipboardItem) -> Void
     ) -> Bool {
+        if !viewModel.draggedItemIDs.isEmpty {
+            let draggedItems = viewModel.draggedItemIDs.compactMap { id in
+                viewModel.items.first(where: { $0.id == id })
+            }
+            viewModel.draggedItemIDs = []
+            draggedItems.forEach(onResolvedItem)
+            return !draggedItems.isEmpty
+        }
+
         if let draggedItemId = viewModel.draggedItemId,
            let draggedItem = viewModel.items.first(where: { $0.id == draggedItemId }) {
             onResolvedItem(draggedItem)

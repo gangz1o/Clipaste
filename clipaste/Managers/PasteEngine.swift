@@ -138,6 +138,34 @@ final class PasteEngine {
         return .tiff
     }
 
+    /// Writes several stored files as one paste. Missing files are skipped.
+    func writeFileReferencesToPasteboard(_ references: [String]) -> Bool {
+        let files = references.compactMap { ClipboardFileBookmarkStore.accessibleFile(forFileURLString: $0) }
+        guard !files.isEmpty else { return false }
+
+        preparePasteboardForWrite()
+        return writeFileURLs(files)
+    }
+
+    /// Writes each image as its own pasteboard item.
+    func writeImagesToPasteboard(_ images: [Data]) -> Bool {
+        guard !images.isEmpty else { return false }
+
+        let items = images.map { data -> NSPasteboardItem in
+            let item = NSPasteboardItem()
+            item.setData(data, forType: Self.detectImageFormat(for: data).pasteboardType)
+            return item
+        }
+        preparePasteboardForWrite()
+        return pasteboard.writeObjects(items)
+    }
+
+    private func preparePasteboardForWrite() {
+        pasteTask?.cancel()
+        ClipboardMonitor.shared.isIgnoredNextChange = true
+        pasteboard.clearContents()
+    }
+
     private func writeFileURLs(_ files: [ClipboardFileBookmarkStore.AccessibleFile]) -> Bool {
         var accessedURLs: [URL] = []
         for file in files where file.isSecurityScoped && file.url.startAccessingSecurityScopedResource() {

@@ -164,6 +164,7 @@ struct ClipboardVerticalItemView: View {
                     isHovering = hovering
                 }
                 onHoverChange?(hovering)
+                viewModel.updateHoveredItem(item.id, isHovering: hovering)
                 viewModel.handleAutoPreviewHover(
                     for: item,
                     isHovering: hovering,

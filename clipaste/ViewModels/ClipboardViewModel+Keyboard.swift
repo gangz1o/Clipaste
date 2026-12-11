@@ -23,6 +23,8 @@ extension ClipboardViewModel {
             return event
         }
 
+        ClipboardPanelManager.shared.panel?.multiItemDragSource = self
+
         keyDownMonitor = NSEvent.addLocalMonitorForEvents(matching: .keyDown) { [weak self] event in
             guard let self else { return event }
             // Only process keyboard events when the Clipaste panel is visible.
@@ -44,14 +46,6 @@ extension ClipboardViewModel {
         }
 
         resetModifierTracking()
-    }
-
-    func handlePrimaryClickSelection(for itemID: UUID) {
-        handleSelection(
-            id: itemID,
-            isCommand: currentModifierFlags.contains(.command),
-            isShift: currentModifierFlags.contains(.shift)
-        )
     }
 
     var reservedSearchModifierFlags: NSEvent.ModifierFlags {
@@ -191,8 +185,12 @@ extension ClipboardViewModel {
                 return event
             }
 
-            if let firstID = selectedItemIDs.first,
-               let item = displayedItemsForInteraction.first(where: { $0.id == firstID }) {
+            let selectedItems = selectedItemsForBatchAction
+            if selectedItems.count > 1 {
+                pendingSelectionCollapseTask?.cancel()
+                pendingSelectionCollapseTask = nil
+                pasteItems(selectedItems)
+            } else if let item = selectedItems.first {
                 pasteToActiveApp(item: item)
             } else if let first = displayedItemsForInteraction.first {
                 pasteToActiveApp(item: first)
